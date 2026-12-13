@@ -11,7 +11,7 @@ import com.orhanobut.hawk.Hawk;
 
 public class App extends Application {
 
-    public static final String baidu_ak="YOUR_BAIDU_MAP_API_KEY";
+    public static final String baidu_ak = "YOUR_BAIDU_MAP_API_KEY";
     public static final int baidu_appId = 0;
 
     @Override

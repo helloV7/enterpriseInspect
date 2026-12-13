@@ -1,13 +1,19 @@
 apply plugin: 'com.android.application'
 apply plugin: 'android-apt'
 
+def localProps = new Properties()
+def localPropsFile = rootProject.file('local.properties')
+if (localPropsFile.exists()) {
+    localProps.load(new FileInputStream(localPropsFile))
+}
+
 android {
     signingConfigs {
         config {
-            keyAlias 'YOUR_KEY_ALIAS'
-            keyPassword 'YOUR_KEY_PASSWORD'
-            storeFile file('epc.jks')
-            storePassword 'YOUR_STORE_PASSWORD'
+            keyAlias localProps.getProperty('RELEASE_KEY_ALIAS', System.getenv('RELEASE_KEY_ALIAS') ?: 'YOUR_KEY_ALIAS')
+            keyPassword localProps.getProperty('RELEASE_KEY_PASSWORD', System.getenv('RELEASE_KEY_PASSWORD') ?: 'YOUR_KEY_PASSWORD')
+            storeFile file(localProps.getProperty('RELEASE_STORE_FILE', 'epc.jks'))
+            storePassword localProps.getProperty('RELEASE_STORE_PASSWORD', System.getenv('RELEASE_STORE_PASSWORD') ?: 'YOUR_STORE_PASSWORD')
         }
     }
     sourceSets.main.jniLibs.srcDirs = ['libs']
@@ -21,6 +27,9 @@ android {
         versionName "1.0"
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
         signingConfig signingConfigs.config
+        manifestPlaceholders = [
+                BAIDU_MAP_API_KEY: localProps.getProperty('BAIDU_MAP_API_KEY', System.getenv('BAIDU_MAP_API_KEY') ?: 'YOUR_BAIDU_MAP_API_KEY'),
+        ]
     }
     buildTypes {
         release {
